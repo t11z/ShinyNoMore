@@ -1,0 +1,102 @@
+name: Release & Publish
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Git tag to package and publish (e.g. v1.1.0)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.rp.outputs.release_created || steps.rp.outputs.releases_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
+    steps:
+      - name: Run Release Please
+        id: rp
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: [release-please]
+    if: always() && ((needs.release-please.result == 'success' && needs.release-please.outputs.release_created == 'true') || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve target ref
+        id: ref
+        env:
+          RP_TAG: ${{ needs.release-please.outputs.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          EVENT_REF: ${{ github.ref }}
+        run: |
+          if [ -n "$RP_TAG" ]; then
+            echo "checkout_ref=refs/tags/${RP_TAG#refs/tags/}" >> "$GITHUB_OUTPUT"
+          elif [ -n "$INPUT_TAG" ]; then
+            echo "checkout_ref=refs/tags/${INPUT_TAG#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "checkout_ref=$EVENT_REF" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out target ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.ref.outputs.checkout_ref }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Check out latest release tag on manual dispatch
+        if: github.event_name == 'workflow_dispatch' && inputs.tag == ''
+        run: |
+          if ! git describe --tags --exact-match --match 'v*' HEAD >/dev/null 2>&1; then
+            LATEST_TAG="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
+            if [ -n "$LATEST_TAG" ]; then
+              git checkout "$LATEST_TAG"
+            fi
+          fi
+
+      - name: Resolve CurseForge configuration
+        id: cf
+        env:
+          CF_PROJECT_ID_VAR: ${{ vars.CF_PROJECT_ID }}
+          CF_PROJECT_ID_SECRET: ${{ secrets.CF_PROJECT_ID }}
+          HAS_CF_API_KEY: ${{ secrets.CF_API_KEY != '' }}
+        run: |
+          PROJECT_ID="${CF_PROJECT_ID_VAR:-$CF_PROJECT_ID_SECRET}"
+          PACKAGER_ARGS=""
+          if [ -n "$PROJECT_ID" ]; then
+            PACKAGER_ARGS="-p $PROJECT_ID"
+          else
+            TOC_PROJECT_ID="$(grep -E '^## X-Curse-Project-ID:[[:space:]]*[0-9]+' ShinyNoMore/ShinyNoMore.toc | sed -E 's/^## X-Curse-Project-ID:[[:space:]]*([0-9]+).*/\1/' | head -n 1 || true)"
+            PROJECT_ID="$TOC_PROJECT_ID"
+          fi
+
+          if [ "$HAS_CF_API_KEY" = "true" ] && [ -n "$PROJECT_ID" ]; then
+            echo "cf_ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "cf_ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CurseForge upload skipped. Configure secret CF_API_KEY and variable CF_PROJECT_ID (or uncomment '## X-Curse-Project-ID:' in ShinyNoMore/ShinyNoMore.toc) to enable automatic CurseForge publishing."
+          fi
+          echo "packager_args=$PACKAGER_ARGS" >> "$GITHUB_OUTPUT"
+
+      - name: Package and publish with BigWigsMods/packager
+        uses: BigWigsMods/packager@v2
+        with:
+          args: ${{ steps.cf.outputs.packager_args }}
+        env:
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          CF_API_KEY: ${{ steps.cf.outputs.cf_ready == 'true' && secrets.CF_API_KEY || '' }}

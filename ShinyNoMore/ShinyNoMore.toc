@@ -1,0 +1,49 @@
+## Interface: 16001
+## Title: ShinyNoMore
+## Notes: Hard Focus Contract, Bank-Alt Guard, and /played Tracker to cure Shiny New Object Syndrome in WoW Forever.
+## Notes-deDE: Harter Fokus-Vertrag, Bank-Alt-Schutz und /played-Tracker gegen das Shiny-New-Object-Syndrom in WoW Forever.
+## Notes-frFR: Contrat de focus strict, garde de bank-alt et suivi /played pour vaincre le syndrome de l'objet brillant dans WoW Forever.
+## Notes-esES: Contrato de enfoque estricto, guardia de bank-alt y rastreador de /played para vencer el síndrome del objeto brillante en WoW Forever.
+## Notes-esMX: Contrato de enfoque estricto, guardia de bank-alt y rastreador de /played para vencer el síndrome del objeto brillante en WoW Forever.
+## Author: tsprock
+# x-release-please-start-version
+## Version: 1.1.0
+# x-release-please-end
+## X-License: MIT
+## X-Category: Miscellaneous
+## X-Website: https://github.com/t11z/ShinyNoMore
+# ## X-Curse-Project-ID: 000000
+## SavedVariables: ShinyNoMoreDB
+
+Locales\Loader.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+
+Core\Constants.lua
+Core\Database.lua
+Core\Events.lua
+
+Engine\BankAltGuard.lua
+Engine\ContractEngine.lua
+Engine\OpportunityCostEngine.lua
+Engine\ProfessionGuard.lua
+Engine\IdleGuard.lua
+Engine\FocusRpgEngine.lua
+
+Data\ProfessionTracker.lua
+Data\CharacterTracker.lua
+
+UI\Theme.lua
+UI\ToastBanner.lua
+UI\GhostBarWidget.lua
+UI\DashboardFrame.lua
+UI\MainHudFrame.lua
+UI\WelcomeFrame.lua
+UI\SetupWizard.lua
+UI\BankTransitBanner.lua
+UI\LockdownOverlay.lua
+UI\MinimapButton.lua
+
+Core\Init.lua

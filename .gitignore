@@ -1,0 +1,15 @@
+# BigWigsMods/packager build artifacts
+.release/
+*.zip
+
+# Lua compiler artifacts
+luac.out
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*~

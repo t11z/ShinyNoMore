@@ -1,0 +1,28 @@
+name: Feature Request
+description: Propose a mechanic, UI adjustment, or localization improvement for ShinyNoMore.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Distraction or SNOS scenario
+      description: Describe the player behavior, progression gap, or edge case this feature addresses.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed mechanic or UI change
+      description: Outline how the feature should behave in-game and which part of the addon it touches.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: design-rule
+    attributes:
+      label: Design rule check
+      options:
+        - label: This request does not add an in-game button, slash command, or backdoor to unlock, cancel, or bypass an active Focus Oath.
+          required: true

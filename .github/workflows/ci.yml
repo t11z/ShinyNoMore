@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Lua 5.1
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+
+      - name: Validate BOM, TOC casing, and TGA assets
+        run: node scripts/validate_repo.js
+
+      - name: Check Lua 5.1 syntax
+        run: find ShinyNoMore tests -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
+
+      - name: Run Lua 5.1 unit tests
+        run: lua5.1 tests/test_runner.lua
+
+  package-dry-run:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Build package dry run
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d
+
+      - name: Verify zip contents
+        run: |
+          set -euo pipefail
+          ZIP_FILE="$(ls .release/*.zip | head -n 1)"
+          test -n "$ZIP_FILE"
+          LISTING="$(unzip -l "$ZIP_FILE")"
+          echo "$LISTING"
+          echo "$LISTING" | grep -q "ShinyNoMore/ShinyNoMore.toc"
+          echo "$LISTING" | grep -q "ShinyNoMore/Core/Init.lua"
+          if echo "$LISTING" | grep -qE " (tests|scripts)/"; then
+            echo "ERROR: Package contains development files (tests/ or scripts/)."
+            exit 1
+          fi
