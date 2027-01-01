@@ -2,6 +2,13 @@
 
 All notable changes to ShinyNoMore are documented in this file. Release PRs and version tags are generated automatically by Release Please from Conventional Commits.
 
+## [1.2.0](https://github.com/t11z/ShinyNoMore/compare/v1.1.0...v1.2.0) (2027-01-01)
+
+
+### Features
+
+* embed custom artwork logo across addon GUI and TOC ([8afddcf](https://github.com/t11z/ShinyNoMore/commit/8afddcfeb6a288618fda3e741217fba6208b9b4f5bd096a58488f4391abd9e34))
+
 ## [1.1.0] - 2027-01-01
 
 ### Added
