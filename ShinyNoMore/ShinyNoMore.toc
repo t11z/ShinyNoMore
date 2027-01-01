@@ -8,7 +8,7 @@
 ## Notes-esMX: Contrato de enfoque estricto, guardia de bank-alt y rastreador de /played para vencer el síndrome del objeto brillante en WoW Forever.
 ## Author: tsprock
 # x-release-please-start-version
-## Version: 1.1.0
+## Version: 1.2.0
 # x-release-please-end
 ## X-License: MIT
 ## X-Category: Miscellaneous
