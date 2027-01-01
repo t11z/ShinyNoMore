@@ -58,10 +58,10 @@ function MinimapButton.Create(db)
     backdrop:SetVertexColor(0, 0, 0, 0.75)
 
     local icon = button:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(22, 22)
+    icon:SetSize(21, 21)
     icon:SetPoint("CENTER", button, "CENTER", 0, 0)
     icon:SetTexture(Theme.Media.crestEmblem)
-    icon:SetTexCoord(0, 1, 0, 1)
+    icon:SetTexCoord(0.04, 0.96, 0.02, 0.94)
 
     if type(button.CreateMaskTexture) == "function" then
         local mask = button:CreateMaskTexture()

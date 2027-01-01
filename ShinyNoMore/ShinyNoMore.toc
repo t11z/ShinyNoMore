@@ -1,5 +1,6 @@
 ## Interface: 16001
 ## Title: ShinyNoMore
+## IconTexture: Interface\AddOns\ShinyNoMore\Media\crest_emblem
 ## Notes: Hard Focus Contract, Bank-Alt Guard, and /played Tracker to cure Shiny New Object Syndrome in WoW Forever.
 ## Notes-deDE: Harter Fokus-Vertrag, Bank-Alt-Schutz und /played-Tracker gegen das Shiny-New-Object-Syndrom in WoW Forever.
 ## Notes-frFR: Contrat de focus strict, garde de bank-alt et suivi /played pour vaincre le syndrome de l'objet brillant dans WoW Forever.

@@ -247,8 +247,8 @@ local function BuildFrame()
     end)
 
     local icon = header:CreateTexture(nil, "OVERLAY")
-    icon:SetSize(18, 18)
-    icon:SetPoint("LEFT", header, "LEFT", 8, 0)
+    icon:SetSize(20, 20)
+    icon:SetPoint("LEFT", header, "LEFT", 7, 0)
     icon:SetTexture(Theme.Media.crestEmblem)
 
     ui.headerTitle = header:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")

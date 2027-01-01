@@ -162,7 +162,12 @@ writeTGA("corner_filigree.tga", 64, 64, (x, y) => {
     return [lum, lum * 0.97, lum * 0.91, alpha * 255];
 });
 
-// 5. Custom ShinyNoMore Focus Crest emblem (128x128)
+// 5. Custom ShinyNoMore Focus Crest emblem (preserve custom artwork TGA when present)
+const customLogoSrc = path.join(__dirname, "..", "assets", "logo-icon.jpg");
+const crestTgaPath = path.join(OUT_DIR, "crest_emblem.tga");
+if (fs.existsSync(customLogoSrc) && fs.existsSync(crestTgaPath)) {
+    console.log("Preserved custom artwork crest_emblem.tga (use scripts/build_logo_tga.ps1 to rebuild)");
+} else {
 writeTGA("crest_emblem.tga", 128, 128, (x, y, w, h) => {
     const cx = x - (w - 1) / 2;
     const cy = y - (h - 1) / 2;
@@ -255,6 +260,7 @@ writeTGA("crest_emblem.tga", 128, 128, (x, y, w, h) => {
 
     return [cr, cg, cb, ca * 255];
 });
+}
 
 // 6. Beveled metallic RPG icon frame (64x64, transparent center window)
 writeTGA("icon_frame.tga", 64, 64, (x, y, w, h) => {
