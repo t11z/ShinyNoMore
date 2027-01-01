@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -38,15 +38,17 @@ jobs:
     needs: test
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
           fetch-tags: true
 
       - name: Build package dry run
-        uses: BigWigsMods/packager@v2
-        with:
-          args: -d
+        run: |
+          set -euo pipefail
+          curl -sSL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o /tmp/release.sh
+          chmod +x /tmp/release.sh
+          GITHUB_EVENT_NAME=workflow_dispatch /tmp/release.sh -d
 
       - name: Verify zip contents
         run: |
@@ -57,7 +59,7 @@ jobs:
           echo "$LISTING"
           echo "$LISTING" | grep -q "ShinyNoMore/ShinyNoMore.toc"
           echo "$LISTING" | grep -q "ShinyNoMore/Core/Init.lua"
-          if echo "$LISTING" | grep -qE " (tests|scripts)/"; then
-            echo "ERROR: Package contains development files (tests/ or scripts/)."
+          if echo "$LISTING" | grep -qE " (tests|scripts|assets)/"; then
+            echo "ERROR: Package contains development files (tests/, scripts/, or assets/)."
             exit 1
           fi

@@ -53,21 +53,28 @@ jobs:
           fi
 
       - name: Check out target ref
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: ${{ steps.ref.outputs.checkout_ref }}
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Check out latest release tag on manual dispatch
-        if: github.event_name == 'workflow_dispatch' && inputs.tag == ''
+      - name: Determine release tag
+        id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          if ! git describe --tags --exact-match --match 'v*' HEAD >/dev/null 2>&1; then
-            LATEST_TAG="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
-            if [ -n "$LATEST_TAG" ]; then
-              git checkout "$LATEST_TAG"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -z "$INPUT_TAG" ]; then
+            if ! git describe --tags --exact-match --match 'v*' HEAD >/dev/null 2>&1; then
+              LATEST_TAG="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
+              if [ -n "$LATEST_TAG" ]; then
+                git checkout "$LATEST_TAG"
+              fi
             fi
           fi
+          TARGET_TAG="$(git describe --tags --exact-match --match 'v*' HEAD 2>/dev/null || true)"
+          echo "target_tag=$TARGET_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Resolve CurseForge configuration
         id: cf
@@ -94,9 +101,17 @@ jobs:
           echo "packager_args=$PACKAGER_ARGS" >> "$GITHUB_OUTPUT"
 
       - name: Package and publish with BigWigsMods/packager
-        uses: BigWigsMods/packager@v2
-        with:
-          args: ${{ steps.cf.outputs.packager_args }}
         env:
-          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CF_API_KEY: ${{ steps.cf.outputs.cf_ready == 'true' && secrets.CF_API_KEY || '' }}
+          TARGET_TAG: ${{ steps.tag.outputs.target_tag }}
+          PACKAGER_ARGS: ${{ steps.cf.outputs.packager_args }}
+        run: |
+          set -euo pipefail
+          curl -sSL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o /tmp/release.sh
+          chmod +x /tmp/release.sh
+          if [ -n "$TARGET_TAG" ]; then
+            GITHUB_EVENT_NAME=push GITHUB_REF="refs/tags/$TARGET_TAG" GITHUB_REF_NAME="$TARGET_TAG" /tmp/release.sh $PACKAGER_ARGS
+          else
+            GITHUB_EVENT_NAME=workflow_dispatch /tmp/release.sh $PACKAGER_ARGS
+          fi
