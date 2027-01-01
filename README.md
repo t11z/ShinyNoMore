@@ -23,6 +23,20 @@ Zero-dependency World of Warcraft addon for **WoW Forever** (`Interface: 16001`)
 | Focus RPG | Tracks 10 focus ranks, session micro-goals, streaks, 12 badges, toast alerts, and contract history inside Dashboard tabs 3 and 4. |
 | Localization | Ships with `enUS`/`enGB`, `deDE`, `frFR`, and `esES`/`esMX` with verified key and `string.format` specifier parity. |
 
+## Screenshots
+
+<p align="center">
+  <img src="assets/screenshots/dashboard-what-if.jpg" alt="ShinyNoMore Cost Dashboard — Reality vs. Ghost-Self" width="760" />
+</p>
+
+| Unauthorized Alt Lockdown | Compact Main Focus HUD |
+| :---: | :---: |
+| <img src="assets/screenshots/lockdown-overlay.jpg" alt="Fullscreen Alt Lockdown Overlay" width="460" /> | <img src="assets/screenshots/main-hud.png" alt="Compact Main Focus HUD" width="280" /> |
+
+| Alt Graveyard & Bank-Alts | Focus-RPG & Anti-SNOS Badges |
+| :---: | :---: |
+| <img src="assets/screenshots/alt-graveyard.jpg" alt="Alt Graveyard and City-Locked Bank-Alts" width="375" /> | <img src="assets/screenshots/focus-rpg-badges.jpg" alt="Focus-RPG Ranks, Session Goals, and Badges" width="375" /> |
+
 ## Installation
 
 Install through CurseForge once published, or download the release `.zip` from GitHub Releases and extract the `ShinyNoMore` folder into:
